@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>生产物料异常指挥台 · 卫华智能制造</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=20261111c" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">WH</div>
+        <div>
+          <div class="brand-title">物料异常指挥台</div>
+          <div class="brand-subtitle">Weihua · Production Control</div>
+        </div>
+      </div>
+
+      <div class="workspace-badge"><span class="pulse-dot"></span><span>本地离线分析引擎</span></div>
+
+      <nav class="side-nav" aria-label="主导航">
+        <button class="side-nav-item active" data-view="command" type="button"><span class="nav-icon">◎</span><span>风险指挥台</span></button>
+        <button class="side-nav-item" data-view="issues" type="button"><span class="nav-icon">▤</span><span>优先处理队列</span><span class="nav-count" id="sideIssueCount">0</span></button>
+        <button class="side-nav-item" data-view="analytics" type="button"><span class="nav-icon">◫</span><span>分布与根因</span></button>
+        <button class="side-nav-item" data-view="data" type="button"><span class="nav-icon">⇪</span><span>数据与规则</span></button>
+      </nav>
+
+      <div class="sidebar-section-title">责任队列</div>
+      <div class="owner-nav" id="ownerNav"></div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-foot-label">数据规模</div>
+        <div class="scale-switch">
+          <button type="button" class="scale-btn active" data-scale="demo">演示 100 台车</button>
+          <button type="button" class="scale-btn" data-scale="enterprise">压力 5000 台车</button>
+        </div>
+        <button type="button" class="btn btn-primary btn-block" id="btnRunDemo">▶ 立即分析</button>
+        <div class="side-meta" id="sideMeta">等待首次分析</div>
+      </div>
+    </aside>
+
+    <main class="main-workspace">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">PRODUCTION MATERIAL RISK WORKBENCH</div>
+          <h1 id="viewTitle">风险指挥台</h1>
+          <p id="viewSubtitle">将海量缺件记录压缩为可执行问题，按风险与责任分派</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="scale-chip" id="scaleChip">演示数据</div>
+          <button type="button" class="btn btn-ghost" id="btnOpenData">数据源</button>
+          <button type="button" class="btn btn-ghost" id="btnOpenConfig">规则配置</button>
+          <button type="button" class="btn btn-dark" id="btnExportIssues">导出问题清单</button>
+        </div>
+      </header>
+
+      <div class="global-status hidden" id="globalStatus"></div>
+
+      <section class="view-section active" id="viewCommand">
+        <div class="hero-band">
+          <div class="hero-main">
+            <div class="hero-label">今日处置焦点</div>
+            <div><span class="hero-number" id="heroIssueCount">0</span><span class="hero-unit">条聚合问题</span></div>
+            <div class="hero-desc" id="heroDesc">由原始缺件记录压缩而来，点击队列开始处置</div>
+          </div>
+          <div class="hero-metrics" id="heroMetrics"></div>
+        </div>
+
+        <div class="kpi-row" id="kpiRow"></div>
+
+        <div class="dashboard-grid">
+          <article class="panel panel-large">
+            <div class="panel-head">
+              <div><h2>优先处理问题 Top 12</h2><p>风险分 = 严重度 × 5 + 交期紧迫度 + 影响范围 + 异常记录数</p></div>
+              <button class="text-link" data-goto="issues" type="button">查看完整队列 →</button>
+            </div>
+            <div class="priority-list" id="priorityList"><div class="empty-state">点击左下角「立即分析」载入数据</div></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head"><div><h2>责任分派</h2><p>按岗位拆分工作队列</p></div></div>
+            <div class="owner-bars" id="ownerBars"><div class="empty-state">暂无数据</div></div>
+            <div class="panel-divider"></div>
+            <div class="panel-head compact"><div><h2>数据压缩效果</h2><p>从原始行到可执行问题</p></div></div>
+            <div class="compression-visual" id="compressionVisual"><div class="empty-state">暂无数据</div></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view-section" id="viewIssues">
+        <div class="panel issue-panel">
+          <div class="panel-head">
+            <div><h2>优先处理队列</h2><p>默认按风险分排序，只展示聚合后的问题，不淹没在原始行里</p></div>
+            <div class="result-count" id="issueResultCount">0 条问题</div>
+          </div>
+          <div class="filter-toolbar">
+            <div class="search-box"><span>⌕</span><input id="issueSearch" type="search" placeholder="搜索问题编号 / 物料 / 车辆 / 采购组" /></div>
+            <select id="filterOwner" aria-label="责任队列"></select>
+            <select id="filterRisk" aria-label="风险等级"></select>
+            <select id="filterIssueType" aria-label="问题类型"></select>
+            <select id="filterWeek" aria-label="计划周度"></select>
+            <select id="filterPurchaseGroup" aria-label="采购组"></select>
+            <select id="filterSort" aria-label="排序方式">
+              <option value="risk">按风险分排序</option>
+              <option value="vehicles">按影响台车数排序</option>
+              <option value="due">按最早交期排序</option>
+            </select>
+            <button class="btn btn-secondary" id="btnResetIssueFilter" type="button">重置</button>
+          </div>
+          <div class="issue-table-wrap">
+            <table class="issue-table">
+              <thead><tr><th>优先级</th><th>问题 / 物料</th><th>责任队列</th><th>影响范围</th><th>交期</th><th>周度 / 采购组</th><th>处置动作</th><th></th></tr></thead>
+              <tbody id="issueTableBody"><tr><td colspan="8" class="empty-state">尚未分析数据</td></tr></tbody>
+            </table>
+          </div>
+          <div class="pagination"><button class="btn btn-secondary" id="btnPrevIssuePage" type="button">上一页</button><span id="issuePageInfo">第 1 / 1 页</span><button class="btn btn-secondary" id="btnNextIssuePage" type="button">下一页</button></div>
+        </div>
+      </section>
+
+      <section class="view-section" id="viewAnalytics">
+        <div class="analytics-grid">
+          <article class="panel"><div class="panel-head"><div><h2>关键物料帕累托</h2><p>找到造成最多缺件的关键少数</p></div></div><div class="pareto-chart" id="paretoChart"><div class="empty-state">暂无数据</div></div></article>
+          <article class="panel"><div class="panel-head"><div><h2>风险等级构成</h2><p>P1 当天处理 · P2 本周处理 · P3 计划跟进</p></div></div><div class="risk-donut" id="riskDonut"><div class="empty-state">暂无数据</div></div></article>
+          <article class="panel panel-wide"><div class="panel-head"><div><h2>计划周度 × 异常类型热力图</h2><p>颜色越深表示异常记录越集中，点击单元格联动筛选</p></div></div><div class="heatmap" id="weekHeatmap"><div class="empty-state">暂无数据</div></div></article>
+          <article class="panel panel-wide"><div class="panel-head"><div><h2>采购组 × 异常类型热力图</h2><p>识别问题集中在哪个采购组或哪类异常</p></div></div><div class="heatmap" id="groupHeatmap"><div class="empty-state">暂无数据</div></div></article>
+        </div>
+      </section>
+
+      <section class="view-section" id="viewData">
+        <div class="data-grid">
+          <article class="panel">
+            <div class="panel-head"><div><h2>导入三张业务表</h2><p>支持企业级 Excel 行数，分析在后端流式完成</p></div></div>
+            <div class="upload-stack">
+              <label class="upload-row"><span class="upload-index">01</span><span><strong>生产作业计划表</strong><small>台车、交期、周度与三大部套计划</small></span><input type="file" id="filePlan" accept=".xlsx,.xls" /><em id="statusPlan">未选择</em></label>
+              <label class="upload-row"><span class="upload-index">02</span><span><strong>采购明细表</strong><small>采购 / 收货数量、状态、申请与订单备注</small></span><input type="file" id="filePo" accept=".xlsx,.xls" /><em id="statusPo">未选择</em></label>
+              <label class="upload-row"><span class="upload-index">03</span><span><strong>缺件明细表</strong><small>销售订单号、物料编码、缺件数量</small></span><input type="file" id="fileShortage" accept=".xlsx,.xls" /><em id="statusShortage">未选择</em></label>
+            </div>
+            <div class="upload-actions"><button class="btn btn-dark" id="btnAnalyzeUpload" type="button">开始分析上传数据</button><button class="btn btn-ghost" id="btnDownloadMock" type="button">下载演示 Excel</button><button class="btn btn-ghost" id="btnExportFull" type="button">导出全量事实明细</button><button class="btn btn-ghost" id="btnClearData" type="button">清空数据</button></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><div><h2>分析口径与数据源</h2><p>保留原始事实，不武断判定库存错误</p></div></div>
+            <div class="source-list" id="sourceList"><div class="empty-state">尚未执行分析</div></div>
+            <div class="panel-divider"></div>
+            <div class="principles"><div><span class="fact-dot blue"></span><strong>已确认事实</strong><p>保留所有原始采购行，剔除已删除订单数量，区分重复导出与真实重复需求。</p></div><div><span class="fact-dot red"></span><strong>规则疑似异常</strong><p>同一物料允许多个异常标签并存；采购已收货不等于生产已齐套。</p></div><div><span class="fact-dot amber"></span><strong>人工核查</strong><p>依据采购状态和备注给出下一步动作，不以备注直接替代人工结论。</p></div></div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="drawer-backdrop hidden" id="detailDrawerBackdrop"></div>
+  <aside class="detail-drawer hidden" id="detailDrawer">
+    <div class="drawer-head"><div><div class="eyebrow">ISSUE DETAIL</div><h2 id="drawerTitle">问题详情</h2></div><button class="drawer-close" id="btnCloseDrawer" type="button">×</button></div>
+    <div class="drawer-body" id="drawerBody"><div class="empty-state">请选择一条问题</div></div>
+  </aside>
+
+  <div class="modal-backdrop hidden" id="configModal">
+    <div class="modal-card">
+      <div class="modal-head"><h2>订单组合与规则配置</h2><button class="drawer-close" id="btnCloseConfigModal" type="button">×</button></div>
+      <div class="modal-body">
+        <div class="form-row"><label>订单号连接符</label><input type="text" id="cfgSeparator" value="-" /></div>
+        <div class="form-row"><label>订单组合模板</label><input type="text" id="cfgTemplate" value="{sales_order}{sep}{sales_item}" /></div>
+        <label class="check-row"><input type="checkbox" id="cfgAllowLeadingZeroFallback" checked /> 启用行项目前导零容错匹配</label>
+        <label class="check-row"><input type="checkbox" id="cfgDedupExactRows" checked /> 自动去重完全相同的重复导出行</label>
+        <div class="form-row"><label>设计变更关键词</label><input type="text" id="cfgDesignKeywords" /></div>
+        <div class="form-row"><label>利用积压关键词</label><input type="text" id="cfgBacklogKeywords" /></div>
+        <div class="form-row"><label>代用关键词</label><input type="text" id="cfgSubKeywords" /></div>
+      </div>
+      <div class="modal-foot"><button class="btn btn-secondary" id="btnCancelConfig" type="button">关闭</button><button class="btn btn-dark" id="btnSaveConfig" type="button">保存配置</button></div>
+    </div>
+  </div>
+
+  <script src="/static/js/main.js?v=20261111c"></script>
+</body>
+</html>

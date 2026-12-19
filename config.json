@@ -1,0 +1,90 @@
+{
+  "system_name": "生产物料异常智能排查系统",
+  "version": "1.0.0",
+  "order_combination": {
+    "separator": "-",
+    "template": "{sales_order}{sep}{sales_item}",
+    "preserve_leading_zeros": true,
+    "strip_whitespace": true,
+    "allow_item_leading_zero_fallback": true,
+    "valid_order_regex": "^[A-Za-z0-9]+-[A-Za-z0-9]+$"
+  },
+  "duplicate_shortage_policy": {
+    "deduplicate_exact_export_rows": true,
+    "merge_same_vehicle_material_shortages": false
+  },
+  "status_keywords": {
+    "deleted": [
+      "删除",
+      "已删除",
+      "取消",
+      "已取消",
+      "作废",
+      "已作废",
+      "冻结",
+      "退回"
+    ],
+    "completed_or_received": [
+      "已完工",
+      "已收货",
+      "全部收货",
+      "交货完成",
+      "入库完成",
+      "已完成",
+      "收货完成"
+    ],
+    "partial_received": [
+      "部分收货",
+      "部分到货",
+      "分批收货"
+    ],
+    "normal_in_transit": [
+      "正常",
+      "已下达",
+      "在途",
+      "执行中",
+      "采购中",
+      "已审批",
+      "待交货",
+      "未收货"
+    ]
+  },
+  "remark_keywords": {
+    "design_change": [
+      "设计变更",
+      "图纸变更",
+      "技术变更",
+      "ECN",
+      "技术通知",
+      "改图",
+      "设计修改",
+      "图纸修改"
+    ],
+    "backlog_utilization": [
+      "利用积压",
+      "库存利用",
+      "利库",
+      "积压利用",
+      "调拨库存",
+      "盘活库存",
+      "使用库存"
+    ],
+    "substitution": [
+      "代用",
+      "替代物料",
+      "物料替换",
+      "以大代小",
+      "材质代用",
+      "型号替换",
+      "代料"
+    ],
+    "cancel_intent_in_remark": [
+      "取消采购",
+      "不需采购",
+      "作废",
+      "删单",
+      "申请删除",
+      "不再采购"
+    ]
+  }
+}
